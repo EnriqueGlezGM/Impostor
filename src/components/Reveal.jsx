@@ -76,6 +76,8 @@ const Reveal = () => {
     [state.impostorIndices, state.players, t]
   );
   const hintText = state.hintsEnabled && state.wordHint ? state.wordHint : '';
+  const isImpostorCountHidden =
+    state.allowMultipleImpostors && state.impostorCountMode === 'random';
 
   const alivePlayers = useMemo(() => {
     if (state.alivePlayers.length) {
@@ -255,7 +257,7 @@ const Reveal = () => {
           </span>
           .
         </p>
-        {!state.winner && (
+        {!state.winner && !isImpostorCountHidden && (
           <p className="muted">
             {formatString(t.reveal.innocentsLeft, {
               count: Number.isInteger(state.lastVote.remainingInnocents)

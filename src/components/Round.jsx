@@ -68,6 +68,12 @@ const Round = () => {
   const currentCompleted = completedSet.has(activeIndex);
   const roundNumber = drawState.round;
   const currentTurnKey = `${roundNumber}:${drawState.turnId}:${activeIndex}`;
+  const hasCurrentTurnDrawing = state.drawStrokes.some(
+    (stroke) =>
+      stroke.group === currentTurnKey &&
+      stroke.mode !== 'erase' &&
+      stroke.points?.length > 0
+  );
   const roundComplete =
     isDrawMode && state.drawLimitStrokes && completedCount >= drawOrder.length;
   const canClearBoard =
@@ -150,7 +156,7 @@ const Round = () => {
   };
 
   const onNextTurn = () => {
-    if (!drawOrder.length) return;
+    if (!drawOrder.length || !hasCurrentTurnDrawing) return;
     if (state.drawLimitStrokes) {
       setDrawState((current) => {
         if (!drawOrder.length) return current;
@@ -244,9 +250,9 @@ const Round = () => {
           <div className={panelClassName}>
             <div className="drawing-header drawing-turn-bubble">
               <div className="drawing-turn-info">
-                <span className="drawing-turn-label">
-                  {roundComplete ? t.round.allDoneShort : t.round.turnOf}
-                </span>
+                {roundComplete && (
+                  <span className="drawing-turn-label">{t.round.allDoneShort}</span>
+                )}
                 {!roundComplete && (
                   <span className="player-tag" style={{ '--player-color': activePlayer.color }}>
                     {activePlayer.name}
@@ -363,6 +369,7 @@ const Round = () => {
                     type="button"
                     className="icon-button icon-button--soft"
                     onClick={onNextTurn}
+                    disabled={!hasCurrentTurnDrawing}
                     aria-label={state.drawLimitStrokes ? t.round.nextPlayer : t.round.nextStroke}
                     title={state.drawLimitStrokes ? t.round.nextPlayer : t.round.nextStroke}
                   >
@@ -415,27 +422,12 @@ const Round = () => {
                   aria-label={t.round.colorPalette}
                   title={t.round.colorPalette}
                 >
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path
-                      d="M12 4a8 8 0 0 0 0 16h1.2a1.8 1.8 0 0 0 1.3-3.1 1.25 1.25 0 0 1 .9-2.1H17a3 3 0 0 0 3-3A7.8 7.8 0 0 0 12 4Z"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth="1.8"
-                    />
-                    <path
-                      d="M8.2 11.2h.01M10 8h.01M13.5 7.6h.01M16 10.2h.01"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth="2.4"
-                    />
-                  </svg>
                   <span
-                    className="color-menu-button__dot"
-                    style={{ '--swatch-color': activeStrokeColor }}
+                    className="brush-preview"
+                    style={{
+                      '--brush-size': `${25 + ((brushSize - 3) / 19) * 75}%`,
+                      '--brush-color': activeStrokeColor,
+                    }}
                     aria-hidden="true"
                   />
                 </button>
@@ -466,16 +458,7 @@ const Round = () => {
                 )}
               </div>
               <div className="brush-control">
-                <span className="helper">{t.round.brushSize}</span>
                 <label className="brush-slider">
-                  <span
-                    className="brush-preview"
-                    style={{
-                      '--brush-size': `${brushSize}px`,
-                      '--brush-color': activeStrokeColor,
-                    }}
-                    aria-hidden="true"
-                  />
                   <input
                     type="range"
                     min={3}

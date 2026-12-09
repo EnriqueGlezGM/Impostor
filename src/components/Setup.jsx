@@ -617,11 +617,6 @@ const Setup = () => {
                         <span aria-hidden="true" />
                       </button>
                       <div className="player-name">
-                        <span
-                          className="color-dot"
-                          style={{ '--player-color': player.color }}
-                          aria-hidden="true"
-                        />
                         <input
                           type="text"
                           placeholder={`${t.common.playerLabel} ${index + 1}`}

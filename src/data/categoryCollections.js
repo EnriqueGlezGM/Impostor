@@ -1,5 +1,13 @@
 export const CATEGORY_COLLECTIONS = [
   {
+    id: 'christmas',
+    icon: '🎄',
+    categories: {
+      es: ['Navidad'],
+      en: ['Christmas'],
+    },
+  },
+  {
     id: 'easy',
     icon: '🟢',
     categories: {

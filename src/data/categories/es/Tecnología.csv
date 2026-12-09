@@ -5,7 +5,7 @@ internet;red
 wifi;clave
 bluetooth;emparejar
 gps;mapa
-contraseña;secreta
+contraseña;asteriscos
 app;descargar
 pantalla táctil;dedo
 cámara;foto
@@ -21,11 +21,11 @@ smart tv;aplicaciones
 streaming;serie
 videollamada;cara
 nube;guardar
-usb;pin
+usb;conector
 memoria;guardar
 consola;mandos
 juego en línea;partida
-redes sociales;pasa tiempo
+redes sociales;deslizar
 actualización;reinicio
 robot;ayudante
 dron;vuelo

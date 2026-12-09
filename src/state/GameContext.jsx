@@ -190,7 +190,8 @@ const resolveVote = (state, target) => {
   }
 
   const winner =
-    impostorsAlive > 0 && remainingPlayers.length <= MIN_PLAYERS_FOR_IMPOSTOR_WIN
+    impostorsAlive > 0 &&
+    (innocentsAlive === 0 || remainingPlayers.length <= MIN_PLAYERS_FOR_IMPOSTOR_WIN)
       ? 'impostor'
       : null;
 
@@ -208,7 +209,7 @@ const resolveVote = (state, target) => {
   };
 };
 
-const gameReducer = (state, action) => {
+export const gameReducer = (state, action) => {
   switch (action.type) {
     case 'GO_HOME':
       return {
