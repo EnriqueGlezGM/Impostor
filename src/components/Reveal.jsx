@@ -97,10 +97,10 @@ const Reveal = () => {
     (state.impostorIndices || []).filter((index) => alivePlayers.includes(index)).length;
 
   const isSecretMode = state.voteMode === 'secret';
-  const secretActive =
-    isSecretMode &&
+  const secretPending =
     state.secretVoteOrder.length > 0 &&
     state.secretVoteStep < state.secretVoteOrder.length;
+  const secretActive = isSecretMode && secretPending && !state.winner && !state.revealImpostor;
   const voteCandidates = state.tieCandidates.length ? state.tieCandidates : alivePlayers;
   const voteOptions = useMemo(
     () =>
@@ -187,13 +187,8 @@ const Reveal = () => {
     });
   };
 
-  const onConfigure = () => {
-    dispatch({ type: 'RESET_GAME' });
-    dispatch({ type: 'START_SETUP' });
-  };
-
   const renderResult = () => {
-    if (!state.lastVote) return null;
+    if (!state.lastVote || state.revealImpostor) return null;
     if (state.lastVote.status === 'tie') return null;
 
     if (state.lastVote.status === 'correct') {
@@ -272,7 +267,7 @@ const Reveal = () => {
   };
 
   const renderTie = () => {
-    if (!state.lastVote || state.lastVote.status !== 'tie') return null;
+    if (state.revealImpostor || !state.lastVote || state.lastVote.status !== 'tie') return null;
     const indices = Array.isArray(state.lastVote.indices) ? state.lastVote.indices : [];
     if (!indices.length) return null;
 
@@ -334,8 +329,8 @@ const Reveal = () => {
 
     if (impostorPlayers.length === 0) {
       return (
-        <div className="reveal">
-          <span className="badge badge--alert">{t.reveal.revealed}</span>
+        <div className="reveal reveal--revealed">
+          <span className="badge badge--revealed">{t.reveal.revealed}</span>
           <h3>{t.reveal.noImpostorsLabel}</h3>
           <p className="muted">{t.reveal.noImpostorsText}</p>
           <p className="muted">
@@ -351,8 +346,8 @@ const Reveal = () => {
     }
 
     return (
-      <div className="reveal">
-        <span className="badge badge--alert">{t.reveal.revealed}</span>
+      <div className="reveal reveal--revealed">
+        <span className="badge badge--revealed">{t.reveal.revealed}</span>
         <h3>{t.reveal.impostorsLabel}</h3>
         <div className="tag-list">
           {impostorPlayers.map((player) => (
@@ -441,14 +436,9 @@ const Reveal = () => {
   const canShowBoard = state.gameMode === 'draw' && state.drawStrokes.length > 0;
 
   const onSetVoteMode = (mode) => {
-    if (mode === 'public') {
-      setShowSecretForm(false);
-      setSecretSelected('');
-      dispatch({ type: 'CANCEL_SECRET_VOTE' });
-      dispatch({ type: 'SET_VOTE_MODE', payload: 'public' });
-      return;
-    }
-    dispatch({ type: 'SET_VOTE_MODE', payload: 'secret' });
+    setShowSecretForm(false);
+    setSecretSelected('');
+    dispatch({ type: 'SET_VOTE_MODE', payload: mode });
   };
 
   return (
@@ -513,7 +503,7 @@ const Reveal = () => {
         {!secretActive && renderResult()}
         {!secretActive && renderWinner()}
         {!secretActive && renderReveal()}
-        {!secretActive && eliminatedPlayers.length > 0 && (
+        {eliminatedPlayers.length > 0 && (
           <div className="field">
             <label>{t.reveal.eliminated}</label>
             <div className="tag-list">
@@ -564,9 +554,6 @@ const Reveal = () => {
           )}
           <button type="button" className="ghost" onClick={onNewGame}>
             {t.reveal.newGame}
-          </button>
-          <button type="button" className="ghost" onClick={onConfigure}>
-            {t.reveal.configure}
           </button>
         </div>
       </div>

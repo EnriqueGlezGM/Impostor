@@ -48,7 +48,7 @@ const Screen = ({ onShowHelp, onToggleTheme, isDark }) => {
 const AppLayout = () => {
   const { state, dispatch } = useGame();
   const t = getStrings(state.language);
-  const showExit = state.screen !== 'setup' && state.screen !== 'home';
+  const showSettings = state.screen !== 'setup' && state.screen !== 'home';
   const [theme, setTheme] = useState(getInitialTheme);
   const [showHelp, setShowHelp] = useState(false);
   const [scrollControls, setScrollControls] = useState({ up: false, down: false });
@@ -79,12 +79,9 @@ const AppLayout = () => {
     };
   }, []);
 
-  const onExit = () => {
-    const confirmed = window.confirm(t.app.exitConfirm);
-    if (confirmed) {
-      dispatch({ type: 'RESET_GAME' });
-      dispatch({ type: 'GO_HOME' });
-    }
+  const onConfigure = () => {
+    dispatch({ type: 'RESET_GAME' });
+    dispatch({ type: 'START_SETUP' });
   };
 
   return (
@@ -124,9 +121,9 @@ const AppLayout = () => {
         </div>
       )}
       <footer className="app__footer">
-        {showExit && (
-          <button type="button" className="ghost footer-exit" onClick={onExit}>
-            {t.app.endGame}
+        {showSettings && (
+          <button type="button" className="ghost footer-exit" onClick={onConfigure}>
+            {t.reveal.configure}
           </button>
         )}
       </footer>

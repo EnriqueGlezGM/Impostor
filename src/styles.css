@@ -939,8 +939,13 @@ button:disabled {
 }
 
 .badge--alert {
-  background: rgba(255, 95, 109, 0.15);
-  color: #7a2b33;
+  background: #9f2538;
+  color: #ffffff;
+}
+
+.badge--revealed {
+  background: #235777;
+  color: #ffffff;
 }
 
 .word {
@@ -1096,7 +1101,33 @@ button:disabled {
 }
 
 .reveal--warning {
-  background: rgba(255, 95, 109, 0.12);
+  background: #48262e;
+  color: #fff1f3;
+}
+
+.reveal--warning > .badge + p {
+  margin-top: 16px;
+  line-height: 1.8;
+}
+
+.reveal--revealed {
+  background: #173849;
+  color: #eef7ff;
+}
+
+.reveal--warning .muted,
+.reveal--revealed .muted {
+  color: inherit;
+}
+
+[data-theme="light"] .reveal--warning {
+  background: #fff0f2;
+  color: #632132;
+}
+
+[data-theme="light"] .reveal--revealed {
+  background: #e8f3fa;
+  color: #163a50;
 }
 
 .reveal--danger {

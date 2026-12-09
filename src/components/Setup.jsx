@@ -547,7 +547,6 @@ const Setup = () => {
         </div>
         <div className="card">
           <h2>{t.setup.title}</h2>
-          <p className="muted">{t.setup.subtitle}</p>
 
           {currentStep.id === 'players' && (
             <>
@@ -592,7 +591,6 @@ const Setup = () => {
               </div>
               <div className="field">
                 <label>{t.setup.players}</label>
-                <span className="helper">{t.setup.reorderPlayers}</span>
                 <div className="stack">
                   {state.players.map((player, index) => (
                     <div
@@ -670,14 +668,15 @@ const Setup = () => {
                     {t.setup.drawMode}
                   </button>
                 </div>
-                <span className="helper">{t.setup.drawHelper}</span>
+                {state.gameMode === 'draw' && (
+                  <span className="helper">{t.setup.drawHelper}</span>
+                )}
               </div>
               {state.gameMode === 'draw' && (
                 <div className="field">
                   <label>{t.setup.drawOptions}</label>
                   <div className="stack">
                     <div>
-                      <span className="helper">{t.setup.strokesPerRound}</span>
                       <div className="toggle">
                         <button
                           type="button"
@@ -724,7 +723,6 @@ const Setup = () => {
                     {t.setup.manyImpostors}
                   </button>
                 </div>
-                <span className="helper">{t.setup.impostorHelper}</span>
               </div>
               {state.allowMultipleImpostors && (
                 <div className="field field--danger">
@@ -804,7 +802,6 @@ const Setup = () => {
                           ▴
                         </button>
                       </div>
-                      <span className="helper">{t.setup.multipleImpostors}</span>
                     </>
                   )}
                 </div>

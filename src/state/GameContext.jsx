@@ -456,12 +456,15 @@ export const gameReducer = (state, action) => {
         ...state,
         showRole: true,
       };
-    case 'HIDE_ROLE':
+    case 'HIDE_ROLE': {
+      const dealStep = state.dealStep + 1;
       return {
         ...state,
         showRole: false,
-        dealStep: state.dealStep + 1,
+        dealStep,
+        screen: dealStep >= state.dealOrder.length ? 'round' : state.screen,
       };
+    }
     case 'START_ROUND':
       return {
         ...state,
@@ -499,6 +502,10 @@ export const gameReducer = (state, action) => {
       return {
         ...resolved,
         tieCandidates: [],
+        // A confirmed public expulsion resolves this ballot, including paused secret votes.
+        secretVoteOrder: [],
+        secretVoteStep: 0,
+        secretVotes: [],
       };
     }
     case 'SET_VOTE_MODE':
@@ -509,6 +516,9 @@ export const gameReducer = (state, action) => {
     case 'START_SECRET_VOTE': {
       if (state.winner || state.revealImpostor) {
         return state;
+      }
+      if (state.secretVoteOrder?.length > 0 && state.secretVoteStep < state.secretVoteOrder.length) {
+        return { ...state, voteMode: 'secret' };
       }
       const alivePlayers = state.alivePlayers.length
         ? state.alivePlayers

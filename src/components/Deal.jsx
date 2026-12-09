@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useGame } from '../state/GameContext.jsx';
 import { getStrings } from '../i18n.js';
 
@@ -14,30 +14,14 @@ const Deal = () => {
     word,
     wordHint,
     hintsEnabled,
-    timerEnabled,
-    gameMode,
   } = state;
 
-  if (dealStep >= dealOrder.length) {
-    const roundLabel =
-      gameMode === 'draw'
-        ? t.deal.startDrawing
-        : timerEnabled
-          ? t.deal.startRound
-          : t.deal.showStarter;
+  // Continue saved games that were left on the former ready screen.
+  useEffect(() => {
+    if (dealStep >= dealOrder.length) dispatch({ type: 'START_ROUND' });
+  }, [dealStep, dealOrder.length, dispatch]);
 
-    return (
-      <section className="screen">
-        <div className="card card--center">
-          <h2>{t.deal.allSet}</h2>
-          <p className="muted">{t.deal.allSetText}</p>
-          <button type="button" className="primary" onClick={() => dispatch({ type: 'START_ROUND' })}>
-            {roundLabel}
-          </button>
-        </div>
-      </section>
-    );
-  }
+  if (dealStep >= dealOrder.length) return null;
 
   const currentPlayerIndex = dealOrder[dealStep];
   const currentPlayer = players[currentPlayerIndex] || {
