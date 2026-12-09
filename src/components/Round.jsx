@@ -75,12 +75,11 @@ const Round = () => {
       stroke.points?.length > 0
   );
   const roundComplete =
-    isDrawMode && state.drawLimitStrokes && completedCount >= drawOrder.length;
+    isDrawMode && completedCount >= drawOrder.length;
   const canClearBoard =
     isDrawMode &&
-    state.drawLimitStrokes &&
     (roundComplete ||
-      (!roundComplete &&
+      (state.drawLimitStrokes &&
         completedCount === 0 &&
         currentTurnIndex === 0 &&
         state.drawStrokes.length > 0));
@@ -156,38 +155,30 @@ const Round = () => {
   };
 
   const onNextTurn = () => {
-    if (!drawOrder.length || !hasCurrentTurnDrawing) return;
-    if (state.drawLimitStrokes) {
-      setDrawState((current) => {
-        if (!drawOrder.length) return current;
-        const currentIndex = current.turnIndex % drawOrder.length;
-        const playerIndex = drawOrder[currentIndex];
-        const completed = new Set(current.completedPlayers);
-        completed.add(playerIndex);
-        const nextIndex = findNextTurnIndex(current.turnIndex, completed);
-        if (nextIndex === -1) {
-          return {
-            ...current,
-            completedPlayers: Array.from(completed),
-          };
-        }
+    if (!drawOrder.length || !hasCurrentTurnDrawing || roundComplete) return;
+    setDrawState((current) => {
+      const currentIndex = current.turnIndex % drawOrder.length;
+      const playerIndex = drawOrder[currentIndex];
+      const completed = new Set(current.completedPlayers);
+      completed.add(playerIndex);
+      const nextIndex = findNextTurnIndex(current.turnIndex, completed);
+      if (nextIndex === -1) {
         return {
           ...current,
           completedPlayers: Array.from(completed),
-          turnIndex: nextIndex,
-          turnId: current.turnId + 1,
         };
-      });
-      return;
-    }
-    setDrawState((current) => ({
-      ...current,
-      turnIndex: (current.turnIndex + 1) % drawOrder.length,
-      turnId: current.turnId + 1,
-    }));
+      }
+      return {
+        ...current,
+        completedPlayers: Array.from(completed),
+        turnIndex: nextIndex,
+        turnId: current.turnId + 1,
+      };
+    });
   };
 
   const onNextRound = () => {
+    setToolMode('draw');
     setDrawState((current) => ({
       turnIndex: 0,
       turnId: 0,
@@ -199,6 +190,9 @@ const Round = () => {
 
   const onClearBoard = () => {
     boardRef.current?.clear();
+    if (roundComplete) {
+      onNextRound();
+    }
   };
 
   const onBoardStrokesChange = (strokes) => {
@@ -344,7 +338,7 @@ const Round = () => {
                     </svg>
                   </button>
                 )}
-                {state.drawLimitStrokes && roundComplete && (
+                {roundComplete && (
                   <button
                     type="button"
                     className="icon-button icon-button--soft"
@@ -353,14 +347,7 @@ const Round = () => {
                     title={t.round.newRound}
                   >
                     <svg viewBox="0 0 24 24" aria-hidden="true">
-                      <path
-                        d="M20 12a8 8 0 1 1-2.3-5.7M20 4v6h-6"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth="1.8"
-                      />
+                      <path d="m8 5 11 7-11 7Z" fill="currentColor" />
                     </svg>
                   </button>
                 )}

@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useGame } from '../state/GameContext.jsx';
 import ColorSelect from './ColorSelect.jsx';
-import DrawingBoard from './DrawingBoard.jsx';
+import DrawingReplay from './DrawingReplay.jsx';
 import {
   mergeCategorySources,
   parseCategoryFiles,
@@ -584,10 +584,11 @@ const Reveal = () => {
             onClick={(event) => event.stopPropagation()}
           >
             <h2>{t.reveal.boardTitle}</h2>
-            <DrawingBoard
-              ariaLabel={t.reveal.boardTitle}
-              canDraw={false}
-              drawStrokes={state.drawStrokes}
+            <DrawingReplay
+              strokes={state.drawStrokes}
+              players={state.players}
+              t={t.reveal}
+              playerLabel={t.common.playerLabel}
             />
             <div className="modal__actions">
               <button type="button" className="primary" onClick={() => setShowBoard(false)}>
