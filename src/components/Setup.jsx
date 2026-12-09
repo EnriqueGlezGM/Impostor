@@ -1138,7 +1138,7 @@ const Setup = () => {
               ))}
             </div>
           )}
-          <div className="actions">
+          <div className={customDraft ? 'actions' : 'actions setup-navigation'}>
             {customDraft && (
               <button type="button" className="primary" onClick={onSaveCustomCategory}>
                 {t.setup.saveCustomCategory}
@@ -1157,14 +1157,26 @@ const Setup = () => {
                 {t.setup.cancelCustomCategory}
               </button>
             )}
+            {!customDraft && isFirst && (
+              <button type="button" className="ghost" onClick={onResetAll}>
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M3 10a9 9 0 1 1 2.6 8.4M3 4v6h6" />
+                </svg>
+                {t.setup.reset}
+              </button>
+            )}
             {!customDraft && !isFirst && (
-              <button type="button" className="ghost" onClick={onPrev}>
-                {t.setup.back}
+              <button type="button" className="ghost" onClick={onPrev} aria-label={t.setup.back} title={t.setup.back}>
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M19 12H5m7-7-7 7 7 7" />
+                </svg>
               </button>
             )}
             {!customDraft && !isLast && (
-              <button type="button" className="primary" onClick={onNext}>
-                {t.setup.next}
+              <button type="button" className="primary" onClick={onNext} aria-label={t.setup.next} title={t.setup.next}>
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M5 12h14m-7-7 7 7-7 7" />
+                </svg>
               </button>
             )}
             {!customDraft && isLast && (
@@ -1177,11 +1189,7 @@ const Setup = () => {
                 {t.setup.start}
               </button>
             )}
-            {!customDraft && isFirst && (
-              <button type="button" className="ghost" onClick={onResetAll}>
-                {t.setup.reset}
-              </button>
-            )}
+
           </div>
         </div>
       </div>
